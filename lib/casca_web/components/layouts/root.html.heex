@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" class="[scrollbar-gutter:stable]">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title default="Casca" suffix=" · Payroll">
+      {assigns[:page_title]}
+    </.live_title>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
+    </script>
+  </head>
+  <body class="min-h-screen bg-zinc-50 text-zinc-900 antialiased">
+    <header class="border-b border-zinc-200 bg-white">
+      <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <.link navigate={~p"/"} class="flex items-center gap-2">
+          <span class="text-base font-semibold tracking-tight text-zinc-900">Casca</span>
+          <span class="hidden text-xs font-medium uppercase tracking-wider text-zinc-500 sm:inline">
+            Payroll
+          </span>
+        </.link>
+
+        <ul class="flex items-center gap-4 text-sm">
+          <%= if @current_user do %>
+            <%= if Casca.Policy.can?(@current_user, :manage_sites) do %>
+              <li>
+                <.link
+                  navigate={~p"/sites"}
+                  class="font-medium text-zinc-700 hover:text-zinc-900"
+                >
+                  Sites
+                </.link>
+              </li>
+            <% end %>
+            <%= if Casca.Policy.can?(@current_user, :manage_classifications) do %>
+              <li>
+                <.link
+                  navigate={~p"/classifications"}
+                  class="font-medium text-zinc-700 hover:text-zinc-900"
+                >
+                  Classifications
+                </.link>
+              </li>
+            <% end %>
+            <%= if Casca.Policy.can?(@current_user, :manage_employees) do %>
+              <li>
+                <.link
+                  navigate={~p"/employees"}
+                  class="font-medium text-zinc-700 hover:text-zinc-900"
+                >
+                  Employees
+                </.link>
+              </li>
+            <% end %>
+            <%= if Casca.Policy.can?(@current_user, :record_attendance) do %>
+              <li>
+                <.link
+                  navigate={~p"/attendance"}
+                  class="font-medium text-zinc-700 hover:text-zinc-900"
+                >
+                  Attendance
+                </.link>
+              </li>
+            <% else %>
+              <%= if Casca.Policy.can?(@current_user, :view_attendance) do %>
+                <li>
+                  <.link
+                    navigate={~p"/attendance/history"}
+                    class="font-medium text-zinc-700 hover:text-zinc-900"
+                  >
+                    Attendance
+                  </.link>
+                </li>
+              <% end %>
+            <% end %>
+            <li class="hidden text-zinc-600 sm:block">
+              {@current_user.email}
+            </li>
+            <li>
+              <.link
+                href={~p"/users/settings"}
+                class="font-medium text-zinc-700 hover:text-zinc-900"
+              >
+                Settings
+              </.link>
+            </li>
+            <li>
+              <.link
+                href={~p"/users/log_out"}
+                method="delete"
+                class="font-medium text-zinc-700 hover:text-zinc-900"
+              >
+                Log out
+              </.link>
+            </li>
+          <% else %>
+            <li>
+              <.link
+                href={~p"/users/log_in"}
+                class="font-medium text-zinc-700 hover:text-zinc-900"
+              >
+                Log in
+              </.link>
+            </li>
+          <% end %>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+      {@inner_content}
+    </main>
+  </body>
+</html>
